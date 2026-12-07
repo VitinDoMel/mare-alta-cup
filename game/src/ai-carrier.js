@@ -71,7 +71,7 @@ export function evaluateShot(game, p) {
     if (s.d < 1.1 && s.t < 0.95) blockers += 1;
   }
   const wide = Math.abs(p.y) / Math.max(d, 1);
-  const score = 2.9 - d * 0.08 - blockers * 0.6 - wide * 1.2 + (d < 14 ? 0.9 : 0);
+  const score = 3.35 - d * 0.085 - blockers * 0.55 - wide * 1.1 + (d < 14 ? 0.9 : 0);
   const gk = keeperOf(game, 1 - p.team);
   const corner = PITCH.goalWidth / 2 - 0.55;
   let aimY = gk && gk.y > 0 ? -corner : corner;

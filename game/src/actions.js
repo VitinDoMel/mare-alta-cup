@@ -142,6 +142,14 @@ export function idealShotPower(game, p) {
 export function startTackle(game, p) {
   if (isLocked(p) || p.tackleCd > 0) return false;
   const speed = Math.hypot(p.vx, p.vy);
+  // Tackles lock on to a ball that is close and roughly ahead.
+  const b = game.ball;
+  const toBall = Math.atan2(b.y - p.y, b.x - p.x);
+  const gap = dist(p.x, p.y, b.x, b.y);
+  let turn = toBall - p.facing;
+  while (turn > Math.PI) turn -= Math.PI * 2;
+  while (turn < -Math.PI) turn += Math.PI * 2;
+  if (gap < 3.8 && Math.abs(turn) < 1.25) p.facing = toBall;
   if (speed > 5.6) {
     setState(p, 'slide', 0.5);
     const boost = PLAYER.slideSpeed;
@@ -163,7 +171,7 @@ export function resolveTackles(game) {
   const b = game.ball;
   for (const p of game.players) {
     if ((p.state !== 'slide' && p.state !== 'poke') || p.tackleDone) continue;
-    const reach = p.state === 'slide' ? PLAYER.tackleRange + 0.15 : PLAYER.tackleRange;
+    const reach = p.state === 'slide' ? PLAYER.tackleRange + 0.4 : PLAYER.tackleRange;
     const d = dist(p.x, p.y, b.x, b.y);
     if (d > reach || b.z > 0.8) continue;
     const carrier = b.owner;

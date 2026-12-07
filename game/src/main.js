@@ -133,6 +133,7 @@ function draw(time) {
 
 resize();
 window.addEventListener('resize', resize);
+if (params.has('debug')) window.mareAlta = { get game() { return game; } };
 const scene = params.get('shot');
 if (scene) {
   game.input = input;
@@ -150,4 +151,4 @@ if (scene) {
   startExhibition();
   requestAnimationFrame(frame);
 }
-if (params.has('debug')) window.mareAlta = { get game() { return game; } };
+

@@ -2,14 +2,19 @@ import { createGame } from '../game/src/world.js';
 import { startMatch } from '../game/src/match.js';
 import { stepGame } from '../game/src/simulation.js';
 import { createIdleInput } from '../game/src/input.js';
-const game = createGame(3); startMatch(game, { autopilot: true });
-const idle = createIdleInput();
-for (let i=0;i<60*40;i++){ stepGame(game, idle, 1/60);
-  const ev = game.events.map(e=>e.name).join(','); game.events.length=0;
-  const b=game.ball;
-  if(i%15===0 || ev.includes('kick')) {
-    const r=game.roles;
-    const near = game.players.map(p=>[Math.hypot(p.x-b.x,p.y-b.y),p]).sort((a,c)=>a[0]-c[0])[0];
-    console.log((i/60).toFixed(2), game.phase, 'ball', b.x.toFixed(1), b.y.toFixed(1), b.z.toFixed(2), 'v', b.vx.toFixed(1), b.vy.toFixed(1), b.owner?('own '+b.owner.name):'', ev, 'chasers', r[0].chaser?.name, r[1].chaser?.name, 'near', near[1].name, near[0].toFixed(2), 'cd', near[1].cooldown.toFixed(2), near[1].state);
-  }
+const game = createGame(9); startMatch(game, { autopilot: false });
+const input = createIdleInput();
+for (let i = 0; i < 120; i++) stepGame(game, input, 1/60);
+const g = game; g.phase = 'play'; g.restart = null;
+const me = g.human.controlled = g.players.find(p => p.team === 0 && p.slot === 1);
+const foe = g.players.find(p => p.team === 1 && p.role === 'FWD'); foe.x = -20; foe.y = 0; foe.facing = Math.PI;
+g.ball.owner = foe; g.ball.x = -20.6; g.ball.y = 0; foe.decideT = 2;
+me.x = -27; me.y = 0.3; me.state = 'run'; me.tackleCd = 0;
+input.down.add('KeyD'); input.down.add('ShiftLeft');
+for (let i = 0; i < 70; i++) {
+  if (i === 25) input.pressed.add('KeyK');
+  stepGame(game, input, 1/60);
+  input.pressed.clear();
+  const b = g.ball;
+  if (i % 3 === 0 || i === 25) console.log(i, 'me', me.x.toFixed(2), me.y.toFixed(2), me.state, 'v', Math.hypot(me.vx, me.vy).toFixed(1), 'ctrl', g.human.controlled.name, 'ball', b.x.toFixed(2), b.y.toFixed(2), b.z.toFixed(2), b.owner ? b.owner.name : '-', 'foe', foe.x.toFixed(2), 'd', Math.hypot(me.x - b.x, me.y - b.y).toFixed(2), 'done', me.tackleDone);
 }

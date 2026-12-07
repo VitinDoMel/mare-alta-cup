@@ -7,11 +7,24 @@ const HALF_L = PITCH.length / 2;
 const HALF_W = PITCH.width / 2;
 const LINE = 0.13;
 
+/** Strokes a world polyline; long runs are cut into short pieces so width follows depth. */
 function strokePath(ctx, cam, pts) {
+  const pieces = [];
   for (let i = 0; i < pts.length - 1; i++) {
-    const seg = projectSegment(cam, pts[i], pts[i + 1]);
+    const a = pts[i];
+    const b = pts[i + 1];
+    const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 3));
+    for (let j = 0; j < n; j++) {
+      const t0 = j / n;
+      const t1 = (j + 1) / n;
+      pieces.push([[a[0] + (b[0] - a[0]) * t0, a[1] + (b[1] - a[1]) * t0, 0], [a[0] + (b[0] - a[0]) * t1, a[1] + (b[1] - a[1]) * t1, 0]]);
+    }
+  }
+  for (const [p0, p1] of pieces) {
+    const seg = projectSegment(cam, p0, p1);
     if (!seg) continue;
     const [a, b] = seg;
+    if ((a.x < -60 && b.x < -60) || (a.x > cam.w + 60 && b.x > cam.w + 60) || (a.y > cam.h + 60 && b.y > cam.h + 60)) continue;
     ctx.lineWidth = Math.max(1, ((a.k + b.k) / 2) * LINE);
     ctx.beginPath();
     ctx.moveTo(a.x, a.y);
