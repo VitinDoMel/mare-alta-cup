@@ -45,8 +45,8 @@ export function createNet(side) {
 const node = (net, r, c) => net.nodes[r * COLS + c];
 
 export function updateNet(net, dt) {
-  const k = 70;
-  const damp = 6;
+  const k = 42;
+  const damp = 3.2;
   const couple = 55;
   let energy = 0;
   for (let r = 0; r <= net.rows; r++) {

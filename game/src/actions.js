@@ -16,6 +16,7 @@ export function kickBall(game, p, vx, vy, vz, kind) {
   b.kicker = p;
   b.lastTouch = p;
   b.spin = 0;
+  b.flightT = 0;
   p.cooldown = 0.32;
   p.holdT = 0;
   const power = Math.hypot(vx, vy, vz);

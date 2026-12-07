@@ -65,9 +65,9 @@ export const KICK = {
 };
 
 export const CAMERA = {
-  height: 15.5,
-  back: 35,
-  focal: 1.9,
+  height: 14,
+  back: 34,
+  focal: 2.15,
   replayHeight: 7.5,
   replayBack: 24,
   replayFocal: 1.75,

@@ -47,6 +47,7 @@ export function dribbleWithOwner(b, p, dt) {
 /** One physics step for a free ball. */
 export function stepBallPhysics(game, dt) {
   const b = game.ball;
+  b.flightT = (b.flightT || 0) + dt;
   b.vz -= PHYS.gravity * dt;
   if (b.spin) {
     // Curl: sideways push perpendicular to travel, fading as the ball slows.

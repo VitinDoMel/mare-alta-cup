@@ -82,7 +82,8 @@ function readShot(game, gk, g, gx, dt) {
   const ti = Math.max(0.01, (gk.x - b.x) / b.vx);
   const yi = b.y + b.vy * ti;
   const dy = yi - gk.y;
-  if (Math.abs(dy) > 0.85 && ti < 0.55) {
+  const reacting = b.kind === 'shot' && b.flightT < 0.17;
+  if (Math.abs(dy) > 0.85 && ti < 0.5 && !reacting) {
     const skill = 0.78 + game.rng.next() * 0.3;
     setState(gk, 'dive', 0.62);
     gk.diveDir = Math.sign(dy);

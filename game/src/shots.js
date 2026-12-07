@@ -37,7 +37,7 @@ export function stageScene(game, scene) {
       break;
     }
     case 'goal':
-      runUntil(() => game.phase === 'goal' && game.phaseT < 1.7, 60 * 600);
+      runUntil(() => game.phase === 'goal' && game.phaseT < 2.25, 60 * 600);
       takeControlNearBall(game);
       break;
     case 'replay':
