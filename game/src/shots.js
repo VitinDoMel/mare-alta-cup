@@ -41,7 +41,7 @@ export function stageScene(game, scene) {
       takeControlNearBall(game);
       break;
     case 'replay':
-      runUntil(() => game.phase === 'replay' && game.replay.cursor > game.replay.start + 120, 60 * 600);
+      runUntil(() => game.phase === 'replay' && game.replay.cursor > game.replay.goalIndex - 24, 60 * 600);
       break;
     case 'result':
       runUntil(() => game.phase === 'result', 60 * 700);

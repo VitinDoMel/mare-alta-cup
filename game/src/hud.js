@@ -257,20 +257,23 @@ export function drawReplayFrame(ctx, game, ui, time) {
   ctx.fillStyle = '#05060c';
   ctx.fillRect(0, 0, cam.w, bar);
   ctx.fillRect(0, cam.h - bar, cam.w, bar);
+  const bw = 300 * ui;
+  const bx = cam.w - bw - 24 * ui;
+  const by = bar + 18 * ui;
   ctx.fillStyle = 'rgba(14,18,38,0.92)';
-  roundRect(ctx, cam.w - 210 * ui, bar + 16 * ui, 186 * ui, 44 * ui, 10 * ui);
+  roundRect(ctx, bx, by, bw, 68 * ui, 12 * ui);
   ctx.fill();
-  if (Math.floor(time * 2) % 2 === 0) {
-    ctx.fillStyle = '#ff3b3b';
-    ctx.beginPath();
-    ctx.arc(cam.w - 186 * ui, bar + 38 * ui, 7 * ui, 0, Math.PI * 2);
-    ctx.fill();
-  }
+  ctx.fillStyle = '#ff6a3d';
+  ctx.fillRect(bx, by + 62 * ui, bw, 6 * ui);
+  ctx.fillStyle = Math.floor(time * 2) % 2 === 0 ? '#ff3b3b' : '#7a1f1f';
+  ctx.beginPath();
+  ctx.arc(bx + 34 * ui, by + 32 * ui, 11 * ui, 0, Math.PI * 2);
+  ctx.fill();
   ctx.fillStyle = '#ffffff';
-  ctx.font = `italic 900 ${24 * ui}px ${FONT}`;
+  ctx.font = `italic 900 ${42 * ui}px ${FONT}`;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText('REPLAY', cam.w - 168 * ui, bar + 39 * ui);
+  ctx.fillText('REPLAY', bx + 58 * ui, by + 33 * ui);
   ctx.font = `700 ${13 * ui}px ${FONT}`;
   ctx.fillStyle = 'rgba(255,255,255,0.7)';
   ctx.textAlign = 'center';
@@ -291,5 +294,60 @@ export function drawControlsHint(ctx, game, ui) {
     : 'K / CLICK tackle · J / RIGHT-CLICK switch · hold L press together · SHIFT sprint';
   ctx.strokeText(text, cam.w / 2 - 20 * ui, cam.h - 14 * ui);
   ctx.fillText(text, cam.w / 2 - 20 * ui, cam.h - 14 * ui);
+  ctx.restore();
+}
+
+/** Top-right channel bug: the tournament mark and a pulsing LIVE light. */
+export function drawLiveTag(ctx, game, ui, time) {
+  const cam = game.camera;
+  const w = 196 * ui;
+  const h = 36 * ui;
+  const x = cam.w - w - 22 * ui;
+  const y = 22 * ui;
+  ctx.save();
+  ctx.fillStyle = 'rgba(14,18,38,0.82)';
+  roundRect(ctx, x, y, w, h, 9 * ui);
+  ctx.fill();
+  drawWaveLogo(ctx, x + 20 * ui, y + h / 2, 11 * ui);
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'left';
+  ctx.font = `italic 900 ${14 * ui}px ${FONT}`;
+  ctx.fillStyle = '#fff3c4';
+  ctx.fillText('MARÉ ALTA CUP', x + 38 * ui, y + h / 2 + 1);
+  ctx.globalAlpha = 0.55 + 0.45 * Math.abs(Math.sin(time * 2.5));
+  ctx.fillStyle = '#ff3b3b';
+  ctx.beginPath();
+  ctx.arc(x + w - 46 * ui, y + h / 2, 5 * ui, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = '#ffffff';
+  ctx.font = `900 ${12 * ui}px ${FONT}`;
+  ctx.fillText('LIVE', x + w - 37 * ui, y + h / 2 + 1);
+  ctx.restore();
+}
+
+/** Goal scorers listed under the scoreboard, each in their club's colour. */
+export function drawScorers(ctx, game, ui) {
+  const list = game.match.scorers.slice(-4);
+  if (!list.length) return;
+  const x = 22 * ui;
+  let y = 76 * ui;
+  ctx.save();
+  ctx.font = `800 ${13 * ui}px ${FONT}`;
+  ctx.textBaseline = 'middle';
+  for (const s of list) {
+    const team = game.teams[s.team];
+    const text = `${team.short}  ${s.name}${s.own ? ' (o.g.)' : ''} ${s.minute}'`;
+    const w = ctx.measureText(text).width + 26 * ui;
+    ctx.fillStyle = 'rgba(14,18,38,0.78)';
+    roundRect(ctx, x, y, w, 22 * ui, 6 * ui);
+    ctx.fill();
+    ctx.fillStyle = team.shirt === '#f3f1e7' ? '#5fe0ea' : team.shirt;
+    ctx.fillRect(x + 7 * ui, y + 6 * ui, 5 * ui, 10 * ui);
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'left';
+    ctx.fillText(text, x + 18 * ui, y + 11 * ui + 1);
+    y += 26 * ui;
+  }
   ctx.restore();
 }

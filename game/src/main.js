@@ -8,7 +8,7 @@ import { setViewport, followBall } from './camera.js';
 import { stepGame, endReplay } from './simulation.js';
 import { startMatch } from './match.js';
 import { renderScene } from './render.js';
-import { drawScoreboard, drawRadar, drawPlayerCard, drawChargeMeter, drawBanner, drawReplayFrame, drawControlsHint } from './hud.js';
+import { drawScoreboard, drawRadar, drawPlayerCard, drawChargeMeter, drawBanner, drawReplayFrame, drawControlsHint, drawLiveTag, drawScorers } from './hud.js';
 import { drawTitle, drawResult, drawPause } from './screens.js';
 import { stageScene } from './shots.js';
 
@@ -119,6 +119,8 @@ function draw(time) {
     drawScoreboard(ctx, game, ui);
   } else {
     drawScoreboard(ctx, game, ui);
+    drawScorers(ctx, game, ui);
+    drawLiveTag(ctx, game, ui, time);
     drawRadar(ctx, game, ui);
     if (!game.autopilot) {
       drawPlayerCard(ctx, game, ui);
