@@ -126,7 +126,7 @@ export function screenToGround(cam, sx, sy) {
 export function followBall(cam, ball, dt, snap = false) {
   const lead = clamp(ball.vx * 0.35, -6, 6);
   const tx = clamp(ball.x + lead, -PITCH.length / 2 + 9, PITCH.length / 2 - 9);
-  const ty = clamp(ball.y * 0.72 + 3, -PITCH.width / 2 + 7, PITCH.width / 2 - 8);
+  const ty = clamp(ball.y * 0.85 - 0.5, -PITCH.width / 2 + 5, PITCH.width / 2 - 8);
   const wantHeight = cam.mode === 'replay' ? CAMERA.replayHeight : CAMERA.height;
   const wantBack = cam.mode === 'replay' ? CAMERA.replayBack : CAMERA.back;
   const wantFocal = cam.mode === 'replay' ? CAMERA.replayFocal : CAMERA.focal;

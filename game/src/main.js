@@ -150,3 +150,4 @@ if (scene) {
   startExhibition();
   requestAnimationFrame(frame);
 }
+if (params.has('debug')) window.mareAlta = { get game() { return game; } };

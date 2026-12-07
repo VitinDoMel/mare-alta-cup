@@ -79,7 +79,7 @@ function assignRoles(game, team) {
     const human = !game.autopilot && game.human.team === team.index ? game.human.controlled : null;
     const candidates = ranked.filter((q) => q !== human);
     roles.presser = candidates[0] || null;
-    const deep = (carrier.x * team.dir) < -8;
+    const deep = (carrier.x * team.dir) < 6;
     const called = human && game.human.press;
     if (deep || called) roles.cover = candidates[1] || null;
     if (called) roles.doublePress = true;
@@ -227,7 +227,7 @@ function considerTackle(game, p, dt) {
   if (game.restart && game.restart.protect) return;
   const d = dist(p.x, p.y, b.x, b.y);
   const speed = Math.hypot(p.vx, p.vy);
-  const rate = game.teams[p.team].index === game.human.team && !game.autopilot ? 2.0 : 2.6;
+  const rate = game.teams[p.team].index === game.human.team && !game.autopilot ? 2.4 : 3.4;
   if (d < 1.35 && game.rng.next() < dt * rate) startTackle(game, p);
   else if (d < 2.6 && d > 1.4 && speed > 5.8 && game.rng.next() < dt * 0.55) startTackle(game, p);
 }

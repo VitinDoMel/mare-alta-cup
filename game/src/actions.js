@@ -47,8 +47,8 @@ export function findReceiver(game, p, dx, dy) {
     const d = Math.hypot(ox, oy);
     if (d < 2) continue;
     const align = (ox * dir.x + oy * dir.y) / d;
-    if (align < 0.35 && dir.x !== 0) continue;
-    const score = align * 3 - d / 22 - (q.isGK ? 1.2 : 0) + freeSpace(game, q) * 0.08;
+    if (align < -0.3) continue;
+    const score = align * 3 - d / 22 - (q.isGK ? 1.5 : 0) + freeSpace(game, q) * 0.08;
     if (score > bestScore) {
       bestScore = score;
       best = q;
@@ -63,13 +63,23 @@ export function freeSpace(game, q) {
   return m;
 }
 
+/** Turns a pass direction by a small error that grows with distance and tiredness. */
+function passError(game, p, dir, d) {
+  let pressure = 1;
+  for (const o of game.players) if (o.team !== p.team && dist(o.x, o.y, p.x, p.y) < 2.2) pressure = 2.2;
+  const err = (0.02 + d * 0.0016 + (1 - p.stamina) * 0.05) * pressure * (game.rng.next() * 2 - 1);
+  const c = Math.cos(err);
+  const s = Math.sin(err);
+  return { x: dir.x * c - dir.y * s, y: dir.x * s + dir.y * c };
+}
+
 /** Short pass along the ground to the receiver's feet (lofted when far). */
 export function passTo(game, p, receiver) {
   const leadT = 0.35;
   const tx = receiver.x + receiver.vx * leadT;
   const ty = receiver.y + receiver.vy * leadT;
   const d = dist(p.x, p.y, tx, ty);
-  const dir = normalize(tx - p.x, ty - p.y);
+  const dir = passError(game, p, normalize(tx - p.x, ty - p.y), d);
   const lofted = d > 30;
   const speed = lofted ? clamp(d * 0.62, 14, 24) : rollSpeedFor(d);
   const vz = lofted ? clamp(d * 0.2, 4, 8) : 0.4;
@@ -89,7 +99,7 @@ export function throughPass(game, p, receiver, aimX, aimY) {
   tx = clamp(tx, -PITCH.length / 2 + 2, PITCH.length / 2 - 2);
   ty = clamp(ty, -PITCH.width / 2 + 2, PITCH.width / 2 - 2);
   const d = dist(p.x, p.y, tx, ty);
-  const dir = normalize(tx - p.x, ty - p.y);
+  const dir = passError(game, p, normalize(tx - p.x, ty - p.y), d);
   const lofted = d > 26;
   const speed = lofted ? clamp(d * 0.58, 13, 23) : rollSpeedFor(d, 3);
   const vz = lofted ? clamp(d * 0.22, 4, 9) : 0.6;
@@ -216,6 +226,20 @@ export function collectLooseBall(game) {
     b.lastTouch = best;
     best.cooldown = 0.3;
     b.kind = 'loose';
+    emit(game, 'touch', { soft: false });
+    return null;
+  }
+  if (speed > 12 && game.rng.next() < (speed - 12) * 0.045) {
+    // Heavy first touch: the ball squirms a couple of metres away and is up for grabs.
+    const a = best.facing + (game.rng.next() - 0.5) * 1.6;
+    const push = 2.5 + game.rng.next() * 2.5;
+    b.vx = Math.cos(a) * push;
+    b.vy = Math.sin(a) * push;
+    b.vz = 0.8;
+    b.kind = 'loose';
+    b.lastTouch = best;
+    best.cooldown = 0.25;
+    game.pass = null;
     emit(game, 'touch', { soft: false });
     return null;
   }

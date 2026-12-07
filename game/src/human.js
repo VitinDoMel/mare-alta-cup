@@ -22,6 +22,8 @@ export function updateHuman(game, input, dt) {
     p = h.controlled = b.owner;
     h.charging = false;
   }
+  autoSwitch(game, p);
+  p = h.controlled;
   const axis = moveAxis(input);
   const aim = computeAim(game, p, axis, input.mouse);
   h.aim = aim.dir;
@@ -119,6 +121,22 @@ function computeAim(game, p, axis, mouse) {
   }
   if (axis.x || axis.y) return { dir: axis, point: null };
   return { dir: { x: Math.cos(p.facing), y: Math.sin(p.facing) }, point: null };
+}
+
+/** When the other side wins or plays the ball, hand control to whoever can get there first. */
+function autoSwitch(game, p) {
+  const h = game.human;
+  const b = game.ball;
+  const key = b.owner ? `o${b.owner.id}` : b.kicker ? `k${b.kicker.id}:${b.shotId}:${Math.round(b.vx)}` : '';
+  const theirs = (b.owner && b.owner.team !== h.team) || (!b.owner && b.kicker && b.kicker.team !== h.team);
+  if (key === h.lastBallKey) return;
+  h.lastBallKey = key;
+  if (!theirs || b.owner === p) return;
+  const next = bestSwitchTarget(game, p);
+  if (next && interceptFor(game, next).t + 0.6 < interceptFor(game, p).t) {
+    h.controlled = next;
+    h.charging = false;
+  }
 }
 
 /** The outfield teammate who can get to the ball first, never the one already selected. */

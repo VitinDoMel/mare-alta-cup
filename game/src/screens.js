@@ -55,7 +55,7 @@ export function drawTitle(ctx, game, ui, time) {
   const rows = [
     ['WASD / ARROWS', 'run · SHIFT to sprint (costs stamina)'],
     ['J / LEFT CLICK', 'short pass to the highlighted teammate'],
-    ['K / RIGHT CLICK', 'through ball into the runner's path'],
+    ['K / RIGHT CLICK', "through ball into the runner's path"],
     ['hold SPACE / hold LEFT', 'charge a shot: more power, more rise'],
     ['MOUSE', 'aims passes, through balls and shots'],
     ['K / LEFT  (no ball)', 'tackle; slide tackle when sprinting'],

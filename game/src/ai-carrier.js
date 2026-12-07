@@ -138,7 +138,7 @@ function interceptionMargin(game, p, tx, ty, arrive = 9) {
     if (o.team === p.team) continue;
     const s = segmentDistance(o.x, o.y, p.x, p.y, tx, ty);
     const ballTime = (s.t * d) / avg;
-    const reach = 0.8 + Math.max(0, ballTime - 0.15) * (o.isGK ? 5 : 6.5);
+    const reach = 0.6 + Math.max(0, ballTime - 0.2) * (o.isGK ? 4 : 5);
     m = Math.min(m, s.d - reach);
   }
   return m;
